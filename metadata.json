@@ -1,0 +1,6 @@
+{
+  "name": "Scroll Stopper Showdown",
+  "description": "A three-round creative instinct game under 60 seconds. Pick which post stops your thumb and discover your scroll-stopper style, made with Jammie.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
