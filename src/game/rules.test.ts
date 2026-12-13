@@ -53,26 +53,32 @@ test('Pattern Mixer is returned whenever player selects one of each trait', () =
   assert.equal(scoreChoices(['story', 'proof', 'curiosity']), 'pattern-mixer');
 });
 
-test('share URL encodes and parses result + choices cleanly', () => {
+test('share URL encodes and parses result + choices + referral code cleanly', () => {
   const url = buildShareUrl(
     'https://example.com/play?autostart=1',
     'pattern-mixer',
-    ['curiosity', 'story', 'proof']
+    ['curiosity', 'story', 'proof'],
+    'anon_123abc'
   );
-  assert.equal(url, 'https://example.com/play?r=pattern-mixer&c=c%2Cs%2Cp');
+  assert.equal(
+    url,
+    'https://example.com/play?r=pattern-mixer&c=c%2Cs%2Cp&ref=anon_123abc'
+  );
 
   const parsed = parseShareParams(new URL(url).search);
   assert.deepEqual(parsed, {
     resultId: 'pattern-mixer',
     choices: ['curiosity', 'story', 'proof'],
+    referralCode: 'anon_123abc',
   });
 });
 
-test('parseShareParams ignores invalid results and mismatched choice triplets', () => {
+test('parseShareParams ignores invalid results, unsafe ref codes, and mismatched choice triplets', () => {
   assert.equal(parseShareParams('?r=unknown'), null);
-  assert.deepEqual(parseShareParams('?r=proof-hunter&c=c,s,p'), {
+  assert.deepEqual(parseShareParams('?r=proof-hunter&c=c,s,p&ref=bad ref!'), {
     resultId: 'proof-hunter',
     choices: [],
+    referralCode: null,
   });
 });
 

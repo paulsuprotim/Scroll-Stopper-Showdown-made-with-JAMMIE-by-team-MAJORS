@@ -6,7 +6,7 @@ import {defineConfig, loadEnv} from 'vite';
 
 export default defineConfig(({mode}) => {
   const env = loadEnv(mode, process.cwd(), '');
-  const waitlistUrl = (process.env.JAMMIE_WAITLIST_URL || env.JAMMIE_WAITLIST_URL || env.VITE_JAMMIE_WAITLIST_URL || '').trim();
+  const waitlistUrl = (process.env.JAMMIE_WAITLIST_URL || env.JAMMIE_WAITLIST_URL || env.VITE_JAMMIE_WAITLIST_URL || 'https://jammie.ai/').trim();
   return {
     define: {
       __JAMMIE_WAITLIST_URL__: JSON.stringify(waitlistUrl),

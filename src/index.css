@@ -135,7 +135,10 @@
   --dur-spring: 420ms;
   --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
   --dur-pop: 400ms;
+  --ease-settle: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-settle: 500ms;
   --dur-press: 100ms;
+  --dur-fade: 160ms;
   --rm-fade: 150ms;
 }
 
@@ -177,67 +180,184 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Restrained CSS 3D card perspective & transitions */
-.card-stage {
-  perspective: 1100px;
+/* Tactile 3D primary & secondary buttons */
+.btn-3d-jam {
+  box-shadow: 0 3px 0 0 var(--jam-deep), var(--lift-1);
+  transition: transform var(--dur-press) var(--ease-exit),
+    background-color var(--dur-fade) ease,
+    box-shadow var(--dur-press) var(--ease-exit);
 }
 
-.ad-card-3d {
+.btn-3d-jam:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 0 var(--jam-deep), var(--lift-2);
+}
+
+.btn-3d-jam:active:not(:disabled) {
+  transform: translateY(2px) scale(0.97);
+  box-shadow: 0 1px 0 0 var(--jam-deep);
+}
+
+.btn-3d-ink {
+  box-shadow: 0 3px 0 0 #000000, var(--lift-1);
+  transition: transform var(--dur-press) var(--ease-exit),
+    background-color var(--dur-fade) ease,
+    box-shadow var(--dur-press) var(--ease-exit);
+}
+
+.btn-3d-ink:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 0 #000000, var(--lift-2);
+}
+
+.btn-3d-ink:active:not(:disabled) {
+  transform: translateY(2px) scale(0.97);
+  box-shadow: 0 1px 0 0 #000000;
+}
+
+/* Restrained CSS 3D card perspective, layered depth & floor shadows */
+.card-stage {
+  perspective: 1200px;
+}
+
+.ad-card-3d,
+.showcase-card-3d {
+  --card-rx: 0deg;
+  --card-ry: 0deg;
+  --card-lift: 0px;
+  --card-z: 0px;
   transform-style: preserve-3d;
   will-change: transform, opacity;
-  transition: transform 220ms var(--ease-spring), opacity var(--dur-exit) var(--ease-exit),
-    border-color 140ms ease, box-shadow 180ms var(--ease-enter);
+  transform: rotateX(var(--card-rx)) rotateY(var(--card-ry))
+    translateY(var(--card-lift)) translateZ(var(--card-z));
+  transition: transform 240ms var(--ease-spring),
+    opacity var(--dur-exit) var(--ease-exit),
+    border-color 140ms ease,
+    box-shadow 220ms var(--ease-settle);
+}
+
+.ad-card-3d:hover:not(:disabled),
+.showcase-card-3d:hover {
+  --card-lift: -3px;
 }
 
 .ad-card-3d:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: scale(0.97) translateZ(0);
   transition-duration: var(--dur-press);
 }
 
+.card-floor-shadow {
+  position: absolute;
+  inset: 14px 18px -10px 18px;
+  border-radius: var(--r-card);
+  background-color: var(--floor);
+  filter: blur(12px);
+  opacity: 0.72;
+  transform: translateZ(-22px)
+    translateX(calc(var(--card-ry, 0deg) * -0.9))
+    translateY(calc(var(--card-rx, 0deg) * 0.9 + 6px));
+  pointer-events: none;
+  transition: transform 240ms var(--ease-spring), opacity 200ms ease;
+}
+
+.ad-layer-media,
+.showcase-layer-hero {
+  transform: translateZ(14px);
+  transition: transform 240ms var(--ease-spring);
+}
+
+.ad-layer-copy,
+.showcase-layer-copy {
+  transform: translateZ(8px);
+  transition: transform 240ms var(--ease-spring);
+}
+
+.ad-layer-footer,
+.showcase-layer-footer {
+  transform: translateZ(10px);
+  transition: transform 240ms var(--ease-spring);
+}
+
+.ad-card-3d:hover:not(:disabled) .ad-layer-media,
+.showcase-card-3d:hover .showcase-layer-hero {
+  transform: translateZ(22px);
+}
+
+.ad-card-3d:hover:not(:disabled) .ad-layer-copy,
+.showcase-card-3d:hover .showcase-layer-copy {
+  transform: translateZ(13px);
+}
+
 .ad-card-3d[data-choice-state="selected"] {
-  transform: perspective(1100px) rotateX(2deg) rotateY(-2deg) scale(1.015);
+  transform: rotateX(2.4deg) rotateY(-2.4deg) translateY(-6px) translateZ(18px)
+    scale(1.015);
   border-color: var(--jam);
+  box-shadow: var(--lift-stage);
   transition: transform var(--dur-spring) var(--ease-spring),
-    border-color var(--dur-press) ease;
+    border-color var(--dur-press) ease,
+    box-shadow var(--dur-spring) var(--ease-spring);
+}
+
+.ad-card-3d[data-choice-state="selected"] .ad-layer-media {
+  transform: translateZ(28px);
 }
 
 .ad-card-3d[data-choice-state="dismissed"] {
   opacity: 0.22;
-  transform: translateY(10px) scale(0.97);
+  transform: translateY(12px) translateZ(-26px) scale(0.96);
   transition: opacity var(--dur-exit) var(--ease-exit),
     transform var(--dur-exit) var(--ease-exit);
 }
 
-/* Single-axis pair entry */
-@keyframes pair-enter {
+/* Single-axis 3D card pair entry with 45ms card stagger */
+@keyframes pair-enter-3d {
   from {
     opacity: 0;
-    transform: translateX(24px);
+    transform: translateX(28px) rotateY(-4deg) scale(0.985);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translateX(0) rotateY(0deg) scale(1);
   }
 }
 
-.animate-pair-enter {
-  animation: pair-enter var(--dur-enter) var(--ease-enter) both;
+.animate-pair-enter-item {
+  animation: pair-enter-3d var(--dur-enter) var(--ease-enter) both;
 }
 
-/* Result card pop & settle */
-@keyframes result-pop {
+.animate-pair-enter-item-delayed {
+  animation: pair-enter-3d var(--dur-enter) var(--ease-enter) 45ms both;
+}
+
+/* Title & Result card 3D pop & settle */
+@keyframes result-pop-3d {
   0% {
     opacity: 0;
-    transform: translateY(20px) scale(0.97);
+    transform: translateY(24px) rotateX(4deg) scale(0.96);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0) rotateX(0deg) scale(1);
   }
 }
 
 .animate-result-pop {
-  animation: result-pop var(--dur-pop) var(--ease-pop) both;
+  animation: result-pop-3d var(--dur-pop) var(--ease-pop) both;
+}
+
+@keyframes stamp-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.84) translateZ(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateZ(12px);
+  }
+}
+
+.animate-stamp-pop {
+  animation: stamp-pop 280ms var(--ease-pop) both;
 }
 
 /* Soft fade for reduced-motion or static reveal */
@@ -265,16 +385,40 @@
     transition-duration: var(--rm-fade) !important;
   }
 
+  .btn-3d-jam,
+  .btn-3d-jam:hover:not(:disabled),
+  .btn-3d-jam:active:not(:disabled),
+  .btn-3d-ink,
+  .btn-3d-ink:hover:not(:disabled),
+  .btn-3d-ink:active:not(:disabled),
   .ad-card-3d,
+  .ad-card-3d:hover:not(:disabled),
   .ad-card-3d:active:not(:disabled),
   .ad-card-3d[data-choice-state="selected"],
-  .ad-card-3d[data-choice-state="dismissed"] {
+  .ad-card-3d[data-choice-state="dismissed"],
+  .showcase-card-3d,
+  .showcase-card-3d:hover,
+  .card-floor-shadow,
+  .ad-layer-media,
+  .ad-layer-copy,
+  .ad-layer-footer,
+  .showcase-layer-hero,
+  .showcase-layer-copy,
+  .showcase-layer-footer {
     transform: none !important;
+    box-shadow: var(--lift-2);
   }
 
-  .animate-pair-enter,
-  .animate-result-pop {
+  .card-floor-shadow {
+    display: none;
+  }
+
+  .animate-pair-enter-item,
+  .animate-pair-enter-item-delayed,
+  .animate-result-pop,
+  .animate-stamp-pop {
     animation-name: gentle-fade !important;
+    animation-delay: 0ms !important;
     transform: none !important;
   }
 }

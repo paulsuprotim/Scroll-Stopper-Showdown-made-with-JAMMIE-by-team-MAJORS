@@ -117,7 +117,7 @@ export async function renderShareCardPng(
   ctx.font = '500 24px "JetBrains Mono", monospace';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  ctx.fillText('scroll stopper showdown', cardX + 64, cardY + 96);
+  ctx.fillText('Scroll Stopper Showdown', cardX + 64, cardY + 96);
 
   // Official flat Jammie mascot sticker
   try {
@@ -138,7 +138,7 @@ export async function renderShareCardPng(
   ctx.fillStyle = '#0D0F12';
   ctx.textAlign = 'center';
   ctx.font = '900 116px "Sofia Sans Extra Condensed", sans-serif';
-  ctx.fillText(profile.title.toLowerCase(), width / 2, cardY + 496);
+  ctx.fillText(profile.title, width / 2, cardY + 496);
 
   // Short description
   ctx.fillStyle = '#23272E';
@@ -173,7 +173,7 @@ export async function renderShareCardPng(
   ctx.font = '600 30px "Hanken Grotesk", sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(
-    'Your turn — see what stops your scroll in under a minute.',
+    'Your turn — play 3 quick rounds and see what catches your eye.',
     width / 2,
     footerTop + 44
   );

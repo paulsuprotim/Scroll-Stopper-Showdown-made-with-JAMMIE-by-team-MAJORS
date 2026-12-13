@@ -4,6 +4,7 @@ import type { HookTrait, ResultId, ResultProfile } from './types';
 export interface ParsedShareState {
   resultId: ResultId;
   choices: HookTrait[];
+  referralCode: string | null;
 }
 
 const VALID_TRAITS: readonly HookTrait[] = ['curiosity', 'story', 'proof'];
@@ -39,6 +40,7 @@ export function scoreChoices(choices: readonly HookTrait[]): ResultId {
     return 'pattern-mixer';
   }
 
+  // Deterministic tie rule: curiosity > story > proof
   if (counts.curiosity >= counts.story && counts.curiosity >= counts.proof) {
     return 'curiosity-catcher';
   }
@@ -56,10 +58,20 @@ export function isValidResultId(value: string | null): value is ResultId {
   return value !== null && Object.prototype.hasOwnProperty.call(RESULT_PROFILES, value);
 }
 
+export function sanitizeReferralCode(raw: string | null): string | null {
+  if (!raw) return null;
+  const cleaned = raw.trim();
+  if (/^[a-z0-9_-]{3,32}$/i.test(cleaned)) {
+    return cleaned;
+  }
+  return null;
+}
+
 export function buildShareUrl(
   originAndPath: string,
   resultId: ResultId,
-  choices: readonly HookTrait[]
+  choices: readonly HookTrait[],
+  referralCode?: string | null
 ): string {
   const url = new URL(originAndPath);
   url.search = '';
@@ -69,6 +81,10 @@ export function buildShareUrl(
       'c',
       choices.map((trait) => TRAIT_SHORT_CODE[trait]).join(',')
     );
+  }
+  const safeRef = sanitizeReferralCode(referralCode ?? null);
+  if (safeRef) {
+    url.searchParams.set('ref', safeRef);
   }
   return url.toString();
 }
@@ -96,6 +112,7 @@ export function parseShareParams(search: string): ParsedShareState | null {
   return {
     resultId: rawResult,
     choices,
+    referralCode: sanitizeReferralCode(params.get('ref')),
   };
 }
 

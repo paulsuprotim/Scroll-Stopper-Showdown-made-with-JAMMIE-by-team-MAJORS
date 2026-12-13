@@ -1,0 +1,189 @@
+/* jammie mascot · motion v2 · 27 oct 2026 (v1: the seven moves; v2: every pose and expression, transitions, touch, the delight ladder)
+   works on any <svg><use href="#jm-…"/></svg> from mascot.svg. the symbol's parts read these custom
+   properties, so one class on the outer <svg> animates one instance:
+     --jm-all-anim  whole character   --jm-body-anim  the jar   --jm-lid-anim  the lid
+     --jm-eyes-anim the eyes          --jm-fx-anim    sparkles, drops, zz
+   timings and curves are explained in M5-motion.md. */
+
+/* the lid pops above the frame; let it */
+svg[class*="jm-"] { overflow: visible; }
+/* the drawing lives in a <symbol>, which clips to its own box by default: a lifted lid or a hop was sliced flat at the box's edge */
+symbol[id^="jm-"] { overflow: visible; }
+
+:root {
+  --jm-spring: cubic-bezier(.34, 1.56, .64, 1);   /* overshoot: lid pops, landings */
+  --jm-ease: cubic-bezier(.45, 0, .55, 1);        /* in-out: idle, loops */
+  --jm-out: cubic-bezier(.22, 1, .36, 1);         /* settle */
+}
+
+/* parts scale from their own bottom centre (the symbol's style sets transform-box) */
+.jm-idle    { --jm-all-anim: jm-bob 2.4s var(--jm-ease) infinite; --jm-eyes-anim: jm-blink 4.6s linear infinite; }
+.jm-pop     { --jm-lid-anim: jm-lid-pop .7s var(--jm-spring) both; --jm-eyes-anim: jm-blink 4.6s linear .9s infinite; }
+.jm-blink   { --jm-eyes-anim: jm-blink 4.6s linear infinite; }
+.jm-laugh   { --jm-body-anim: jm-laugh-body .36s var(--jm-ease) 4; --jm-lid-anim: jm-laugh-lid .36s var(--jm-ease) 4; }
+.jm-done    { --jm-all-anim: jm-done 1s var(--jm-out) both; --jm-fx-anim: jm-fx-in .5s var(--jm-spring) .35s both; }
+.jm-loader  { --jm-lid-anim: jm-loader-lid 1.4s var(--jm-ease) infinite; --jm-body-anim: jm-loader-body 1.4s var(--jm-ease) infinite; --jm-eyes-anim: jm-blink 4.6s linear infinite; }
+.jm-sleep   { --jm-all-anim: jm-breathe 3.6s var(--jm-ease) infinite; --jm-fx-anim: jm-zz 3.6s var(--jm-ease) infinite; }
+
+/* idle: a 3-unit bob, slow enough to read as breathing */
+@keyframes jm-bob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-3px) } }
+
+/* blink: 120 ms out of every 4.6 s; the second blink at 70% makes it feel alive, not mechanical */
+@keyframes jm-blink {
+  0%, 44%, 48%, 68%, 72%, 100% { transform: scaleY(1) }
+  46%, 70% { transform: scaleY(.08) }
+}
+
+/* lid pop: the lid jumps 22 units, tilts, lands with one overshoot */
+@keyframes jm-lid-pop {
+  0%   { transform: translateY(0) rotate(0) }
+  35%  { transform: translateY(-22px) rotate(-8deg) }
+  70%  { transform: translateY(2px) rotate(2deg) }
+  100% { transform: translateY(0) rotate(0) }
+}
+
+/* laugh: the jar squashes on every beat, the lid rattles above it */
+@keyframes jm-laugh-body { 0%, 100% { transform: scale(1, 1) } 50% { transform: scale(1.05, .93) } }
+@keyframes jm-laugh-lid  { 0%, 100% { transform: translateY(0) rotate(0) } 25% { transform: translateY(-8px) rotate(-6deg) } 75% { transform: translateY(-5px) rotate(5deg) } }
+
+/* done bounce: anticipation, jump, land squash, settle. plays once, with the `done.` word */
+@keyframes jm-done {
+  0%   { transform: translateY(0) scale(1, 1) }
+  14%  { transform: translateY(0) scale(1.06, .92) }
+  40%  { transform: translateY(-20px) scale(.96, 1.05) }
+  62%  { transform: translateY(0) scale(1.08, .9) }
+  80%  { transform: translateY(-4px) scale(.99, 1.01) }
+  100% { transform: translateY(0) scale(1, 1) }
+}
+@keyframes jm-fx-in { 0% { opacity: 0; transform: scale(.4) } 100% { opacity: 1; transform: scale(1) } }
+
+/* loader: the lid lifts, peeks, settles back; the jar dips as it lands. one loop = 1.4 s */
+@keyframes jm-loader-lid {
+  0%, 100% { transform: translateY(0) rotate(0) }
+  30%      { transform: translateY(-14px) rotate(-7deg) }
+  55%      { transform: translateY(-14px) rotate(6deg) }
+  80%      { transform: translateY(1px) rotate(0) }
+}
+@keyframes jm-loader-body { 0%, 75%, 100% { transform: scale(1, 1) } 85% { transform: scale(1.03, .96) } }
+
+/* offline / sleepy: slow breathing, the zz drift up and fade */
+@keyframes jm-breathe { 0%, 100% { transform: scale(1, 1) } 50% { transform: scale(1.015, .985) } }
+@keyframes jm-zz { 0% { opacity: 0; transform: translateY(4px) } 30%, 70% { opacity: 1 } 100% { opacity: 0; transform: translateY(-8px) } }
+
+
+/* ── v2 · every pose and expression gets a move ─────────────────────────────── */
+
+/* poses */
+.jm-wink      { --jm-lid-anim: jm-lid-tip .6s var(--jm-spring) both; }
+.jm-tongue    { --jm-all-anim: jm-wiggle .9s var(--jm-ease) both; }
+.jm-shock     { --jm-lid-anim: jm-lid-shock .8s var(--jm-spring) both; --jm-body-anim: jm-stretch .8s var(--jm-out) both; --jm-fx-anim: jm-fx-in .3s var(--jm-spring) .1s both; }
+.jm-celebrate { --jm-all-anim: jm-hop2 1.3s var(--jm-out) both; --jm-lid-anim: jm-lid-spin 1.3s var(--jm-out) both; --jm-fx-anim: jm-fx-in .5s var(--jm-spring) .25s both; }
+.jm-hug       { --jm-body-anim: jm-squeeze 1.1s var(--jm-ease) both; --jm-eyes-anim: jm-beat 1.1s var(--jm-ease) both; }
+.jm-knock     { --jm-lid-anim: jm-lid-knock .42s var(--jm-out) both; }   /* error arrives once, then stays still */
+
+/* expressions (on the lid; use the #jm-x-<expression> symbols or any pose) */
+.jm-heartbeat { --jm-eyes-anim: jm-beat 1.2s var(--jm-ease) 2; }
+.jm-glance    { --jm-eyes-anim: jm-glance 1.6s var(--jm-ease) both; }
+.jm-peek-up   { --jm-lid-anim: jm-peek 1.4s var(--jm-ease) both; }
+.jm-twinkle   { --jm-eyes-anim: jm-twinkle .9s var(--jm-spring) 2; }
+.jm-smug      { --jm-lid-anim: jm-lid-smug 1.4s var(--jm-ease) both; }
+.jm-worry     { --jm-lid-anim: jm-lid-worry .5s var(--jm-ease) 3; }
+.jm-dizzy     { --jm-eyes-anim: jm-spin 1.2s linear 2; }                /* social and stickers only; the error face stays still */
+.jm-giggle    { --jm-body-anim: jm-laugh-body .24s var(--jm-ease) 5; --jm-lid-anim: jm-laugh-lid .24s var(--jm-ease) 5; }  /* squeeze + teary */
+.jm-yawn      { --jm-lid-anim: jm-yawn 1.8s var(--jm-ease) both; --jm-body-anim: jm-stretch 1.8s var(--jm-ease) both; }
+
+/* agent faces (bust, 24 to 64 px): small and quiet */
+.jm-think     { --jm-lid-anim: jm-think 2.2s var(--jm-ease) infinite; --jm-eyes-anim: jm-blink 4.6s linear infinite; }
+.jm-chatter   { --jm-body-anim: jm-chatter .18s var(--jm-ease) 6; }     /* the agent is writing */
+.jm-cheer     { --jm-lid-anim: jm-lid-pop .7s var(--jm-spring) both; --jm-eyes-anim: jm-beat .7s var(--jm-ease) both; }
+
+/* at work: what a teammate does for as long as its line is up. Each starts and ends on the resting drawing, so it picks up cleanly from any one-off move */
+.jm-live-peek   { --jm-all-anim: jm-bob 3.2s var(--jm-ease) infinite; --jm-lid-anim: jm-live-peek 3.2s var(--jm-ease) infinite; --jm-eyes-anim: jm-glance 4.8s var(--jm-ease) infinite; } /* jammie: lifts the lid to see what's in */
+.jm-live-tilt   { --jm-all-anim: jm-bob 3.6s var(--jm-ease) infinite; --jm-lid-anim: jm-live-tilt 3.6s var(--jm-ease) infinite; --jm-eyes-anim: jm-live-twinkle 3.6s var(--jm-ease) infinite; } /* creative: head on one side, an idea now and then */
+.jm-live-sway   { --jm-all-anim: jm-bob 3.4s var(--jm-ease) infinite; --jm-lid-anim: jm-lid-smug 3.4s var(--jm-ease) infinite; --jm-eyes-anim: jm-blink 4.6s linear infinite; } /* storefront: pleased with the shelf */
+.jm-live-beat   { --jm-all-anim: jm-bob 3.2s var(--jm-ease) infinite; --jm-lid-anim: jm-live-nod 1.6s var(--jm-ease) infinite; --jm-eyes-anim: jm-beat 1.6s var(--jm-ease) infinite; } /* listening: nods along, heart going */
+.jm-live-scan   { --jm-all-anim: jm-bob 3.6s var(--jm-ease) infinite; --jm-lid-anim: jm-peek 3.6s var(--jm-ease) infinite; --jm-eyes-anim: jm-glance 3.6s var(--jm-ease) infinite; } /* rivals: up on tiptoe, looking both ways */
+.jm-live-tick   { --jm-all-anim: jm-bob 4s var(--jm-ease) infinite; --jm-body-anim: jm-live-tick 1.333s var(--jm-ease) infinite; --jm-eyes-anim: jm-blink 4.6s linear infinite; } /* performance: every fourth tick of the stopwatch's hand */
+.jm-live-look   { --jm-all-anim: jm-bob 3.2s var(--jm-ease) infinite; --jm-lid-anim: jm-think 3.2s var(--jm-ease) infinite; --jm-eyes-anim: jm-glance 3.2s var(--jm-ease) infinite; } /* visibility: slow look across */
+.jm-live-breathe { --jm-all-anim: jm-breathe 3.6s var(--jm-ease) infinite; --jm-lid-anim: jm-think 3.6s var(--jm-ease) infinite; --jm-eyes-anim: jm-blink 4.6s linear infinite; } /* anyone else */
+@keyframes jm-live-peek { 0%, 55%, 100% { transform: translateY(0) rotate(0) } 20%, 40% { transform: translateY(-9px) rotate(-5deg) } }
+@keyframes jm-live-tilt { 0%, 100% { transform: translateY(0) rotate(0) } 30%, 55% { transform: translateY(-2px) rotate(-6deg) } }
+@keyframes jm-live-twinkle { 0%, 66%, 94%, 100% { transform: scale(1) rotate(0) } 80% { transform: scale(1.12) rotate(20deg) } }
+@keyframes jm-live-nod { 0%, 100% { transform: translateY(0) rotate(0) } 30% { transform: translateY(-3px) rotate(-3deg) } 70% { transform: translateY(-1px) rotate(2deg) } }
+@keyframes jm-live-tick { 0%, 14%, 100% { transform: scale(1, 1) } 6% { transform: scale(1.025, .975) } }
+
+/* transitions between states (mascot-delight.js swaps the symbol at the squash) */
+.jm-enter     { --jm-all-anim: jm-enter .45s var(--jm-spring) both; }
+.jm-exit      { --jm-all-anim: jm-exit .32s cubic-bezier(.4, 0, .2, 1) both; --jm-lid-anim: jm-lid-close .32s cubic-bezier(.4, 0, .2, 1) both; }
+.jm-swap      { --jm-all-anim: jm-swap .24s var(--jm-ease) both; }
+.jm-wake      { --jm-lid-anim: jm-wake .6s var(--jm-spring) both; }
+
+/* the delight ladder */
+.jm-touch     { cursor: pointer; }
+.jm-touch:hover { --jm-lid-y: -3px; }                                   /* rung 1: hover lifts the lid 3 units */
+.jm-spin-lid  { --jm-lid-anim: jm-lid-spin 1s var(--jm-out) both; }     /* rung 4: the rare full turn */
+.jm-loader-long { --jm-lid-anim: jm-loader-lid 2.2s var(--jm-ease) infinite; --jm-body-anim: none; --jm-eyes-anim: jm-glance 4.4s var(--jm-ease) infinite; } /* 10 s+ */
+
+/* the lid mark (app open, splash): drops in, lands, blinks once */
+.jm-mark-in   { animation: jm-mark-in .7s var(--jm-spring) both; transform-origin: 50% 80%; }
+
+@keyframes jm-lid-tip   { 0% { transform: rotate(0) } 40% { transform: translateY(-4px) rotate(-10deg) } 100% { transform: rotate(0) } }
+@keyframes jm-wiggle    { 0%, 100% { transform: rotate(0) } 20% { transform: rotate(-3deg) } 45% { transform: rotate(3deg) } 70% { transform: rotate(-1.5deg) } }
+@keyframes jm-lid-shock { 0% { transform: translateY(0) } 20% { transform: translateY(-18px) } 70% { transform: translateY(-18px) } 100% { transform: translateY(0) } }
+@keyframes jm-stretch   { 0%, 100% { transform: scale(1, 1) } 20% { transform: scale(.95, 1.06) } 60% { transform: scale(1.02, .98) } }
+@keyframes jm-hop2 {
+  0% { transform: translateY(0) scale(1, 1) } 10% { transform: scale(1.06, .92) } 28% { transform: translateY(-18px) scale(.96, 1.05) }
+  44% { transform: translateY(0) scale(1.06, .92) } 60% { transform: translateY(-12px) scale(.98, 1.03) } 78% { transform: translateY(0) scale(1.04, .95) } 100% { transform: translateY(0) scale(1, 1) }
+}
+@keyframes jm-lid-spin  { 0% { transform: rotate(0) } 25% { transform: translateY(-8px) rotate(0) } 70% { transform: translateY(-8px) rotate(360deg) } 100% { transform: translateY(0) rotate(360deg) } }
+@keyframes jm-squeeze   { 0%, 100% { transform: scale(1, 1) } 25%, 65% { transform: scale(1.04, .96) } 45% { transform: scale(1, 1) } }
+@keyframes jm-beat      { 0%, 100% { transform: scale(1) } 30% { transform: scale(1.14) } 50% { transform: scale(1) } 70% { transform: scale(1.08) } }
+@keyframes jm-lid-knock { 0% { transform: translateY(-10px) rotate(10deg) } 60% { transform: translateY(1px) rotate(-2deg) } 100% { transform: translateY(0) rotate(0) } }
+@keyframes jm-glance    { 0%, 100% { transform: translateX(0) } 25%, 45% { transform: translateX(3px) } 65%, 85% { transform: translateX(-3px) } }
+@keyframes jm-peek      { 0%, 100% { transform: translateY(0) } 40%, 70% { transform: translateY(-6px) rotate(-3deg) } }
+@keyframes jm-twinkle   { 0%, 100% { transform: scale(1) rotate(0) } 50% { transform: scale(1.12) rotate(20deg) } }
+@keyframes jm-lid-smug  { 0%, 100% { transform: rotate(0) } 35%, 75% { transform: rotate(6deg) } }
+@keyframes jm-lid-worry { 0%, 100% { transform: translateX(0) } 25% { transform: translateX(-1px) } 75% { transform: translateX(1px) } }
+@keyframes jm-spin      { to { transform: rotate(360deg) } }
+@keyframes jm-yawn      { 0%, 100% { transform: translateY(0) } 30%, 60% { transform: translateY(-9px) rotate(-4deg) } }
+@keyframes jm-think     { 0%, 100% { transform: translateY(0) rotate(0) } 50% { transform: translateY(-3px) rotate(4deg) } }
+@keyframes jm-chatter   { 0%, 100% { transform: scale(1, 1) } 50% { transform: scale(1.02, .97) } }
+@keyframes jm-enter     { 0% { opacity: 0; transform: translateY(16px) scale(.7) } 100% { opacity: 1; transform: translateY(0) scale(1) } }
+@keyframes jm-exit      { 0% { opacity: 1; transform: scale(1) } 100% { opacity: 0; transform: translateY(8px) scale(.85) } }
+@keyframes jm-lid-close { 0% { transform: translateY(0) } 100% { transform: translateY(10px) rotate(0) } }
+@keyframes jm-swap      { 0%, 100% { transform: scale(1, 1) } 50% { transform: scale(1.06, .9) } }
+@keyframes jm-wake      { 0% { transform: translateY(10px) rotate(14deg) } 60% { transform: translateY(-4px) rotate(-4deg) } 100% { transform: translateY(0) rotate(0) } }
+@keyframes jm-mark-in   { 0% { opacity: 0; transform: translateY(-24px) rotate(-14deg) } 60% { opacity: 1; transform: translateY(3px) rotate(2deg) } 100% { transform: translateY(0) rotate(0) } }
+
+/* jar confetti (rung 3) and seasonal bits (rung 5): plain DOM particles made by mascot-delight.js,
+   kept inside the character's own box (the stage is overflow:hidden) */
+.jm-burst { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.jm-burst i { position: absolute; left: 50%; top: 55%; width: 8px; height: 8px; border-radius: 50% 50% 50% 0; background: var(--c, var(--drawn-e8465a));
+  border: 1.5px solid var(--drawn-5a1e2b); animation: jm-bit 1.2s var(--jm-out) var(--d, 0s) both; }
+.jm-burst i.crumb { border-radius: 2px; width: 6px; height: 5px; background: var(--drawn-c98a3d); }
+.jm-burst i.star  { border-radius: 0; background: var(--drawn-ffe08a); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); border: 0; width: 11px; height: 11px; }
+@keyframes jm-bit { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.3) }
+  15% { opacity: 1 } 100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)) scale(1) } }
+
+/* reduced motion: every loop stops on its still pose. the state still reads because each state has its own pose symbol */
+@media (prefers-reduced-motion: reduce) {
+  .jm-idle, .jm-pop, .jm-blink, .jm-laugh, .jm-done, .jm-loader, .jm-sleep,
+  .jm-wink, .jm-tongue, .jm-shock, .jm-celebrate, .jm-hug, .jm-knock, .jm-heartbeat, .jm-glance, .jm-peek-up, .jm-twinkle,
+  .jm-smug, .jm-worry, .jm-dizzy, .jm-giggle, .jm-yawn, .jm-think, .jm-chatter, .jm-cheer, .jm-enter, .jm-exit, .jm-swap,
+  .jm-wake, .jm-spin-lid, .jm-loader-long, .jm-touch,
+  .jm-live-peek, .jm-live-tilt, .jm-live-sway, .jm-live-beat, .jm-live-scan, .jm-live-tick, .jm-live-look, .jm-live-breathe {
+    --jm-all-anim: none; --jm-body-anim: none; --jm-lid-anim: none; --jm-eyes-anim: none; --jm-fx-anim: none; --jm-lid-y: 0px;
+  }
+  .jm-mark-in, .jm-burst i { animation: none; }
+  .jm-burst { display: none; }
+}
+.jm-still { --jm-all-anim: none !important; --jm-body-anim: none !important; --jm-lid-anim: none !important; --jm-eyes-anim: none !important; --jm-fx-anim: none !important; --jm-lid-y: 0px !important; }
+
+/* a teammate's prop (props.ts) moves with its jar: head props ride the lid too, and the stopwatch's hand keeps running */
+.jm-prop { animation: var(--jm-all-anim, none); transform-box: view-box; transform-origin: 50% 100%; }
+:root[data-theme='dark'] .jm-prop { filter: drop-shadow(0 0 1.2px var(--halo, transparent)); } /* the jar's cream edge, so a dark prop never melts into a dark page */
+.jm-prop.at-head > * { animation: var(--jm-lid-anim, none); transform-box: fill-box; transform-origin: 50% 100%; }
+.jm-hand { animation: jm-hand 4s steps(12) infinite; transform-box: view-box; transform-origin: 2px 107px; }
+@keyframes jm-hand { to { rotate: 360deg; } }
+.jm-still .jm-hand { animation: none; }
+@media (prefers-reduced-motion: reduce) { .jm-hand { animation: none; } }

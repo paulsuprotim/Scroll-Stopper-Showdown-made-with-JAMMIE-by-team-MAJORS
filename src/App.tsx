@@ -8,11 +8,13 @@ import {
 } from './game/rules';
 import type { AdPost, GamePhase, HookTrait, ResultId } from './game/types';
 import { soundEngine } from './audio/soundEngine';
+import { analyticsService } from './analytics/analyticsService';
 import { AdCard3D } from './components/AdCard3D';
+import { JammieSpriteDefs } from './components/JammieSpriteDefs';
 import { TitleScreen } from './components/TitleScreen';
 import { ResultScreen } from './components/ResultScreen';
 
-const TRANSITION_MS = 260;
+const TRANSITION_MS = 320;
 
 export default function App() {
   const initialShared =
@@ -41,6 +43,19 @@ export default function App() {
     soundEngine.isEnabled()
   );
 
+  // Preserve referral origin across the friend's fresh 3-round playthrough
+  const activeReferralRef = useRef<{
+    referredResultId: ResultId;
+    referralCode: string | null;
+  } | null>(
+    initialShared
+      ? {
+          referredResultId: initialShared.resultId,
+          referralCode: initialShared.referralCode,
+        }
+      : null
+  );
+
   const pendingTimerRef = useRef<number | null>(null);
   const pendingAdvanceRef = useRef<(() => void) | null>(null);
 
@@ -55,6 +70,23 @@ export default function App() {
   useEffect(() => {
     document.body.dataset.state = phase;
   }, [phase]);
+
+  // Record anonymous page view and referral visit once on mount
+  useEffect(() => {
+    const currentPath =
+      typeof window !== 'undefined' ? window.location.pathname : '/';
+    analyticsService.trackPageView(currentPath, Boolean(initialShared));
+    if (initialShared) {
+      analyticsService.trackReferralVisit(
+        initialShared.resultId,
+        initialShared.referralCode
+      );
+    }
+    if (autostart) {
+      analyticsService.trackGameStart(Boolean(initialShared));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -74,7 +106,8 @@ export default function App() {
 
   const handleStartGame = useCallback(() => {
     clearPendingTransition();
-    soundEngine.play('step');
+    soundEngine.play('sweep');
+    analyticsService.trackGameStart(Boolean(activeReferralRef.current));
 
     if (typeof window !== 'undefined' && window.location.search) {
       const cleanUrl = `${window.location.pathname}`;
@@ -107,6 +140,11 @@ export default function App() {
       const nextChoices = [...choices, post.trait];
       setSelectedPostId(post.id);
       soundEngine.play('select');
+      analyticsService.trackChoiceSelected(
+        currentRound.roundNumber,
+        post.id,
+        post.trait
+      );
 
       const reducedMotion =
         typeof window !== 'undefined' &&
@@ -125,10 +163,19 @@ export default function App() {
           setIsSharedEntry(false);
           setPhase('result');
           soundEngine.play('done-bounce');
+          analyticsService.trackGameCompleted(finalResult, nextChoices);
+          if (activeReferralRef.current) {
+            analyticsService.trackReferralGameCompleted(
+              activeReferralRef.current.referredResultId,
+              activeReferralRef.current.referralCode,
+              finalResult
+            );
+            activeReferralRef.current = null;
+          }
         } else {
           setChoices(nextChoices);
           setRoundIndex((idx) => idx + 1);
-          soundEngine.play('sweep');
+          soundEngine.play('step');
         }
       };
 
@@ -175,6 +222,7 @@ export default function App() {
 
   return (
     <div className="min-h-dvh flex flex-col bg-[#EEF0F2] text-[#0D0F12] px-4 sm:px-6 pt-[max(12px,var(--safe-t))] pb-[max(16px,var(--safe-b))]">
+      <JammieSpriteDefs />
       {/* Compact game shell top bar */}
       <header className="w-full max-w-[920px] mx-auto flex items-center justify-between gap-4 py-1 sm:py-2">
         <button
@@ -189,7 +237,7 @@ export default function App() {
             className="h-12 w-auto"
           />
           <span className="font-mono-label text-[12px] text-[#696F79] hidden sm:inline">
-            scroll stopper showdown
+            Scroll Stopper Showdown
           </span>
         </button>
 
@@ -238,7 +286,7 @@ export default function App() {
                   data-testid="round-indicator"
                   className="font-mono-label text-[12px] text-[#474C55]"
                 >
-                  round {currentRound.roundNumber} of {GAME_ROUNDS.length}
+                  Round {currentRound.roundNumber}/{GAME_ROUNDS.length}
                 </span>
                 <div className="flex items-center gap-1.5" aria-hidden="true">
                   {GAME_ROUNDS.map((r, idx) => (
@@ -259,9 +307,9 @@ export default function App() {
 
               <h1
                 id="round-prompt"
-                className="font-display text-[42px] sm:text-[54px] text-[#0D0F12] lowercase text-balance"
+                className="font-display text-[42px] sm:text-[54px] text-[#0D0F12] text-balance"
               >
-                which post stops your thumb?
+                Which one would make you stop scrolling?
               </h1>
 
               <p className="text-[15px] text-[#474C55]">
@@ -275,7 +323,7 @@ export default function App() {
             {/* Two-card stage */}
             <div
               key={currentRound.roundNumber}
-              className="card-stage animate-pair-enter grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 items-stretch"
+              className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 items-stretch"
             >
               {currentRound.posts.map((post, idx) => {
                 const choiceState =
